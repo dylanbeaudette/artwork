@@ -76,6 +76,10 @@ ggraph(g, 'circlepack') +
   geom_node_circle(linewidth = 0.25, color = 'white') + 
   coord_fixed()
 
+ggraph(g, 'dendrogram') + 
+  geom_edge_diagonal(strength = 0.5, color = 'white')
+
+
 
 ## TODO: use actual colors
 
@@ -153,6 +157,136 @@ ggraph(g, layout = 'circlepack', circular = TRUE, weight = ac) +
   geom_node_point(aes(filter = leaf), color = 'white', size = 0.1) + 
   coord_fixed()
 
+
+
+###
+
+mlra <- fread('https://github.com/ncss-tech/SoilWeb-data/raw/refs/heads/main/files/series-mlra-overlap.csv.gz')
+
+# max membership / MLRA
+m <- mlra[, .SD[which.max(membership)], by = series]
+m <- as.data.frame(m)
+
+sibs <- read.csv('all-siblings.csv.gz')
+head(sibs)
+
+x <- merge(sibs, m, by = 'series', all.x = TRUE, sort = FALSE)
+head(x)
+
+
+# x <- x[x$mlra %in% sample(unique(m$mlra), size = 3), ]
+
+x <- x[, c('series', 'sibling', 'n')]
+
+
+g <- graph_from_data_frame(x[, 1:2], directed = TRUE)
+E(g)$weight <- x$n
+g <- simplify(g, remove.multiple = TRUE, remove.loops = TRUE)
+
+par(mar = c(0, 0, 0, 0))
+plot(g, vertex.label = NA, vertex.size = 2, edge.arrow.size = 0.5)
+
+
+
+z <- rbind(
+  x, 
+  data.frame(series = 'ALL', sibling = unique(x$series), n = 0.1)
+)
+
+
+
+
+g <- graph_from_data_frame(z[, 1:2], directed = TRUE)
+E(g)$weight <- z$n
+g <- simplify(g, remove.multiple = TRUE, remove.loops = TRUE)
+
+par(mar = c(0, 0, 0, 0))
+plot(g, vertex.label = NA, vertex.size = 2, edge.arrow.size = 0.5)
+
+
+g <- as_tbl_graph(g)
+
+set_graph_style(plot_margin = margin(1, 1, 1, 1), background = 'black')
+
+
+ggraph(g, layout = 'circlepack') + 
+  geom_node_circle(linewidth = 0.25, color = 'white') + 
+  coord_fixed()
+
+
+
+
+
+# 
+# x$pathString <- paste('S', x$mlra, x$series, x$sibling, sep = '/')
+# 
+# x <- x[, c('series', 'pathString', 'area_ac')]
+# 
+# n <- as.Node(x)
+# 
+# g <- as_tbl_graph(n, vertexAttributes = c('series'))
+
+
+# 
+# 
+# sibs <- sibs[sibs$series %in% mlra$series[mlra$mlra %in% c('17', '18')], ]
+# nrow(sibs)
+# 
+# g <- graph_from_data_frame(sibs[, 1:2], directed = FALSE)
+# E(g)$weight <- sibs$n
+# 
+# g <- simplify(g, remove.multiple = TRUE, remove.loops = TRUE)
+# 
+# 
+# par(mar = c(0, 0, 0, 0))
+# plot(g, vertex.label = NA, vertex.size = 2, edge.arrow.size = 0.5)
+# 
+# 
+
+
+
+
+
+
+g <- as_tbl_graph(g)
+
+set_graph_style(plot_margin = margin(1, 1, 1, 1), background = 'black')
+
+
+ragg::agg_png(file = 'siblings-all-circles.png', width = 10000, height = 10000, scaling = 2)
+
+ggraph(g, 'circlepack') + 
+  geom_node_circle(linewidth = 0.25, color = 'white') + 
+  coord_fixed()
+
+dev.off()
+
+ragg::agg_png(file = 'siblings-all-dend.png', width = 10000, height = 10000, scaling = 4)
+
+
+ggraph(g, layout = 'dendrogram', circular = TRUE) +
+  geom_edge_diagonal(linewidth = 0.25, color = 'white') +
+  coord_fixed()
+
+dev.off()
+
+
+ragg::agg_png(file = 'siblings-all-fireworks.png', width = 10000, height = 10000, scaling = 2)
+
+ggraph(g, layout = 'circlepack', circular = TRUE) +
+  # geom_node_circle(linewidth = 0.25, color = 'white') +
+  geom_edge_diagonal(linewidth = 0.1, color = 'white') +
+  coord_fixed()
+
+dev.off()
+
+
+
+ggraph(g, 'unrooted') + 
+  geom_edge_link()
+
+
+###
 
 ## doesn't work as expected
 

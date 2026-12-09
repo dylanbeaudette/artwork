@@ -18,11 +18,75 @@
 
 # 20/20 [vision] is ⟨⠼⠃⠚⠌⠼⠃⠚⟩
 
+
+# 2026-12-09: https://github.com/wininger/yaleBraille
+#
+#             https://github.com/wininger/yaleBraille/issues/1
+# 
+
+# Notes:
+# * use lower-case letters whenever possible, upper-case adds an extra character
+# * 
+
+
+
+library(yaleBraille)
+
+
 library(aqp)
+library(soilDB)
 library(sharpshootR)
 library(showtext)
 library(lattice)
 library(svglite)
+
+
+
+x <- fetchOSD(c('lucy', 'fresno', 'tristan', 'pierre', 'zook'))
+
+
+# TODO: which table should we be using?
+#       https://github.com/wininger/yaleBraille/tree/main/inst/tables
+
+translateToBraille('r', table = 'en-ueb-g1.ctb')
+translateToBraille('R', table = 'en-ueb-g1.ctb')
+
+translateToBraille('Ap', table = 'en-ueb-g1.ctb')
+
+translateToBraille('YR', table = 'en-ueb-g1.ctb')
+translateToBraille('10YR', table = 'en-ueb-g1.ctb')
+
+translateToBraille('10yr', table = 'en-ueb-g1.ctb')
+
+translateToBraille('10yr 4/6', table = 'en-ueb-g1.ctb')
+
+
+x$B <- sapply(x$hzname, translateToBraille, table = 'en-ueb-g1.ctb')
+
+.s <- seq(0, 200, by = 50)
+
+# this works, but not with BRAILLE1.ttf
+
+font_path <- system.file("fonts", "Swell-Braille.ttf", package = "yaleBraille")
+sysfonts::font_add("braillefont", regular = font_path)
+showtext::showtext_auto()
+
+
+par(mar = c(0, 0, 1, 3), bg = 'white', fg = 'black', family = 'sans', mfrow = c(2, 1))
+
+plotSPC(x, color = '', name.style = 'center-center', cex.names = 0.85, depth.axis = FALSE, width = 0.3)
+axis(side = 4, las = 1, at = .s, labels = sprintf('%s cm', .s), line = -3)
+
+
+par(family = 'braillefont')
+
+plotSPC(x, color = '', name.style = 'center-center', name = 'B', cex.names = 1, depth.axis = FALSE, width = 0.3)
+axis(side = 4, las = 1, at = .s, labels = sprintf('#%s cm', .s), line = -3)
+
+
+
+
+
 
 
 # remotes::install_github("JosephCrispell/basicPlotteR")
